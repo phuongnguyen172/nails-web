@@ -12,7 +12,6 @@ export default function HomePage() {
         <section className="shell hero" aria-labelledby="hero-heading">
           <div className="hero-copy">
             <p className="eyebrow">
-              <span aria-hidden="true">✦</span>{" "}
               {salon.isPreview ? "Nail salon website preview" : "Manicures · Pedicures · Nail art"}
             </p>
             <h1 id="hero-heading">
@@ -152,9 +151,7 @@ export default function HomePage() {
       </main>
       <footer className="shell site-footer">
         <div className="footer-brand">
-          <span className="brand-mark" aria-hidden="true">
-            ✦
-          </span>
+          <span className="brand-mark" aria-hidden="true" />
           <span>{salon.name}</span>
           {salon.isPreview && <small>Placeholder salon name</small>}
         </div>

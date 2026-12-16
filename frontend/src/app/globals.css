@@ -6,16 +6,19 @@
 }
 
 @theme {
-  --color-canvas: #fdf7f3;
-  --color-panel: #f7e8e5;
-  --color-ink: #351925;
-  --color-muted: #664651;
-  --color-accent: #832b4b;
-  --color-accent-hover: #641d38;
-  --color-rule: #e3c9ce;
-  --color-paper: #fff8f5;
-  --color-visit: #371a29;
-  --color-visit-muted: #f0ced7;
+  --color-canvas: #f6eef1;
+  --color-panel: #efe1e7;
+  --color-ink: #493541;
+  --color-heading: #914b6b;
+  --color-muted: #69505f;
+  --color-accent: #86506f;
+  --color-accent-hover: #70415c;
+  --color-rule: #e3cdd8;
+  --color-paper: #f9f1f4;
+  --color-visit: #ead9e2;
+  --color-visit-muted: #604653;
+  --color-blossom: #d1a0b7;
+  --color-blossom-center: var(--color-heading);
 }
 
 html {
@@ -98,12 +101,26 @@ section[id] {
   aspect-ratio: 1;
   place-items: center;
   border-radius: 50%;
-  background: var(--color-accent);
-  color: white;
+  background: var(--color-panel);
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1;
   letter-spacing: normal;
+}
+
+.brand-mark::before,
+.eyebrow::before {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  background:
+    radial-gradient(circle at 50% 51%, var(--color-blossom-center) 0 8%, transparent 10%),
+    radial-gradient(circle at 50% 23%, var(--color-blossom) 0 23%, transparent 25%),
+    radial-gradient(circle at 76% 43%, var(--color-blossom) 0 23%, transparent 25%),
+    radial-gradient(circle at 66% 73%, var(--color-blossom) 0 23%, transparent 25%),
+    radial-gradient(circle at 34% 73%, var(--color-blossom) 0 23%, transparent 25%),
+    radial-gradient(circle at 24% 43%, var(--color-blossom) 0 23%, transparent 25%);
+  content: "";
 }
 
 .site-nav {
@@ -177,7 +194,17 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 490;
+  font-weight: 430;
+  font-variation-settings: "SOFT" 95;
+}
+
+h1,
+h1 em,
+h2,
+h3,
+.wordmark,
+.footer-brand > span:not(.brand-mark) {
+  color: var(--color-heading);
 }
 
 h1 {
@@ -187,7 +214,6 @@ h1 {
 }
 
 h1 em {
-  color: var(--color-accent);
   font-weight: 450;
 }
 
@@ -335,7 +361,7 @@ h3 {
 
 .visit {
   background: var(--color-visit);
-  color: var(--color-paper);
+  color: var(--color-ink);
 }
 
 .visit .eyebrow,
@@ -356,7 +382,7 @@ h3 {
 .visit-detail {
   min-width: 0;
   padding-block-start: 0.75rem;
-  border-block-start: 1px solid #88596b;
+  border-block-start: 1px solid #caabbc;
   overflow-wrap: anywhere;
 }
 
@@ -377,11 +403,11 @@ h3 {
 }
 
 .visit-detail .text-link:hover {
-  color: white;
+  color: var(--color-accent-hover);
 }
 
 .visit :focus-visible {
-  outline-color: var(--color-paper);
+  outline-color: var(--color-accent);
 }
 
 .site-footer {

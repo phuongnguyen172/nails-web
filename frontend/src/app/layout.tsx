@@ -1,6 +1,6 @@
 import "@fontsource-variable/dm-sans";
-import "@fontsource-variable/fraunces";
-import "@fontsource-variable/fraunces/wght-italic.css";
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/fraunces/full-italic.css";
 import "./globals.css";
 
 import type { Metadata } from "next";

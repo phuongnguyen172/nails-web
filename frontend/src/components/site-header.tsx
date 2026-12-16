@@ -12,9 +12,7 @@ export function SiteHeader({ salonName }: { salonName: string }) {
       </a>
       <div className="shell header-inner">
         <a className="wordmark" href="#top">
-          <span className="brand-mark" aria-hidden="true">
-            ✦
-          </span>
+          <span className="brand-mark" aria-hidden="true" />
           {salonName}
         </a>
         <nav aria-label="Main navigation" className="site-nav">

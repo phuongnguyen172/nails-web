@@ -1,0 +1,22 @@
+{
+  "name": "nails-web",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": "^24.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @nails-web/frontend dev",
+    "lint": "pnpm --filter @nails-web/frontend lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm --filter @nails-web/frontend typecheck",
+    "test": "pnpm --filter @nails-web/frontend test",
+    "build": "pnpm --filter @nails-web/frontend build",
+    "preview": "pnpm --filter @nails-web/frontend preview",
+    "test:e2e": "pnpm --filter @nails-web/frontend test:e2e"
+  },
+  "devDependencies": {
+    "prettier": "^3.8.0"
+  }
+}

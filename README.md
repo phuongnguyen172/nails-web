@@ -13,6 +13,17 @@ pnpm dev
 
 Open [the development site](http://localhost:3000).
 
+## Run with Docker
+
+From the repository root, build the production image and start it locally.
+
+```sh
+docker build -t nails-web .
+docker run --rm -p 127.0.0.1:8080:80 nails-web
+```
+
+Open [the containerized site](http://127.0.0.1:8080). The image serves the Next.js static export with Nginx.
+
 ## Verify the static export
 
 ```sh

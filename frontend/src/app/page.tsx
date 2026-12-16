@@ -15,9 +15,9 @@ export default function HomePage() {
               {salon.isPreview ? "Nail salon website preview" : "Manicures · Pedicures · Nail art"}
             </p>
             <h1 id="hero-heading">
-              A little polish.
+              A little polish
               <br />
-              <em>A lot of you.</em>
+              <em>A lot of you</em>
             </h1>
             <p className="lede">
               A nail studio for the colors you always come back to and the designs you’ve been

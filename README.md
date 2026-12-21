@@ -1,6 +1,8 @@
 # The Nail Studio
 
-Stage 1 is a static salon website with a sample service menu, a nail design gallery, and a visit section. The working salon name and English copy are placeholders. The preview shows where confirmed prices, contact information, opening hours, and a directions link will go.
+Stage 1 is a static salon website with a sample service menu, a nail design gallery, and a visit section. The working salon name and business copy are placeholders. The preview shows where confirmed prices, contact information, opening hours, and a directions link will go.
+
+The website is available in English at `/` and Vietnamese at `/vi/`. Use the EN and VI links in the header to switch languages. Each language has its own static HTML page, document language, and localized search metadata.
 
 ## Run locally
 
@@ -19,7 +21,7 @@ From the repository root, build the production image and start it locally.
 
 ```sh
 docker build -t nails-web .
-docker run --rm -p 127.0.0.1:8080:80 nails-web
+docker run --rm -p 127.0.0.1:8080:8080 nails-web
 ```
 
 Open [the containerized site](http://127.0.0.1:8080). The image serves the Next.js static export with Nginx.
@@ -40,10 +42,10 @@ pnpm test:e2e
 
 ## Update the salon content
 
-- Edit [the typed salon content](frontend/src/data/salon.ts) with the confirmed business name, language, service descriptions, display prices, and visit information. Prices include their currency once supplied. Use the local opening hours confirmed by the salon.
+- Edit [the typed salon content](frontend/src/data/salon.ts) with the confirmed business name, service descriptions, display prices, and visit information. Provide English (`en`) and Vietnamese (`vi`) versions of localized fields. Prices include their currency once supplied. Use the local opening hours confirmed by the salon.
 - Enter the verified phone number in international format alongside its display value. Supply a real address, map URL, and email to enable the corresponding links.
-- Replace the illustrative photos with licensed salon images and update the image dimensions and alt text. Update the English UI copy in [the homepage](frontend/src/app/page.tsx) and [the header](frontend/src/components/site-header.tsx) if the confirmed language differs.
-- When the content is ready, set the public HTTPS origin in `salon.url` and switch off `salon.isPreview`. The next build will enable indexing, the canonical URL, the homepage sitemap entry, and the social preview image metadata. The default preview requests no indexing and exports a sitemap without public URLs.
+- Replace the illustrative photos with licensed salon images and update the image dimensions and both versions of the alt text. Update shared English and Vietnamese interface copy in [languages.ts](frontend/src/data/languages.ts).
+- When the content is ready, set the public HTTPS origin in `salon.url` and switch off `salon.isPreview`. The next build will enable indexing, localized canonical URLs, language alternates, sitemap entries, and the social preview image metadata. The default preview requests no indexing and exports a sitemap without public URLs.
 
 ## Illustrative photos
 

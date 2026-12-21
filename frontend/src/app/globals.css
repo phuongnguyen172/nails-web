@@ -6,7 +6,7 @@
 }
 
 @theme {
-  --color-canvas: #f6eef1;
+  --color-canvas: #fff;
   --color-panel: #efe1e7;
   --color-ink: #493541;
   --color-heading: #914b6b;
@@ -23,6 +23,10 @@
 
 html {
   color-scheme: light;
+}
+
+html:lang(vi) {
+  --font-sans: "Segoe UI", Arial, sans-serif;
 }
 
 body {
@@ -156,10 +160,45 @@ section[id] {
 }
 
 .header-cta {
+  display: none;
   padding-inline: clamp(0.65rem, 2.5vw, 1.1rem);
   border: 1px solid var(--color-rule);
   border-radius: 999px;
   color: var(--color-accent);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.language-switcher {
+  display: flex;
+  align-items: center;
+  padding: 0.15rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 999px;
+}
+
+.language-switcher a {
+  display: grid;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.language-switcher a:hover {
+  background: var(--color-paper);
+}
+
+.language-switcher a[aria-current="page"] {
+  background: var(--color-accent);
+  color: white;
 }
 
 .header-cta:hover {
@@ -215,6 +254,12 @@ h1 {
 
 h1 em {
   font-weight: 450;
+}
+
+html:lang(vi) h1,
+html:lang(vi) h2 {
+  letter-spacing: -0.045em;
+  line-height: 1.16;
 }
 
 .lede {
@@ -303,7 +348,7 @@ h2 {
 
 .service {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 0.35rem 0.85rem;
   padding-block: 0.8rem;
@@ -324,6 +369,8 @@ h3 {
 }
 
 .service-price {
+  max-width: 7rem;
+  text-align: end;
   color: var(--color-accent);
   font-size: 0.81rem;
   font-weight: 700;
@@ -432,6 +479,13 @@ h3 {
 }
 
 @media (min-width: 36rem) {
+  .gallery-grid,
+  .visit-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 56rem) {
   .header-inner {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -447,13 +501,12 @@ h3 {
     gap: clamp(0.8rem, 3vw, 2.5rem);
   }
 
-  .header-cta {
+  .header-actions {
     justify-self: end;
   }
 
-  .gallery-grid,
-  .visit-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .header-cta {
+    display: inline-flex;
   }
 }
 

@@ -15,7 +15,7 @@ test("links reach the service menu, gallery, and visit information", async ({ pa
   await expect(page.getByText("Generated sample images", { exact: false })).toBeVisible();
 
   for (const { alt, width } of salon.gallery) {
-    const image = page.getByRole("img", { name: alt });
+    const image = page.getByRole("img", { name: alt.en });
     await image.scrollIntoViewIfNeeded();
     await expect(image).toHaveJSProperty("naturalWidth", width);
   }
@@ -49,16 +49,51 @@ test("supports keyboard navigation and passes automated accessibility checks", a
   expect(accessibility.violations).toEqual([]);
 });
 
+test("switches to Vietnamese, translates the page, and returns to English", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "English" })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: "Tiếng Việt" }).click();
+  await expect(page).toHaveURL(/\/vi\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  await expect(page.getByRole("link", { name: "Tiếng Việt" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(page.getByRole("heading", { name: /Đôi chút sắc màu/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dịch vụ & bảng giá" })).toBeVisible();
+  await expect(page.getByText("Giá chờ cập nhật")).toHaveCount(salon.services.length);
+  await expect(page.getByRole("heading", { name: "Cảm hứng nail" })).toBeVisible();
+  await expect(page.getByRole("img", { name: salon.heroImage.alt.vi })).toBeVisible();
+  await page.getByRole("link", { name: "Liên hệ", exact: true }).click();
+  await expect(page).toHaveURL(/\/vi\/#visit$/);
+  const visit = page.getByRole("region", { name: "Lên kế hoạch ghé tiệm" });
+  await expect(visit.getByText("Số điện thoại đang chờ cập nhật.")).toBeVisible();
+  await expect(visit.getByRole("link")).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  const accessibility = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(accessibility.violations).toEqual([]);
+
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
 test("fits narrow phones, tablets, and desktop without a horizontal scroll bar", async ({
   page,
 }) => {
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    await page.evaluate(() => document.fonts.ready);
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
-      .toBeLessThanOrEqual(width);
+    for (const path of ["/", "/vi/"]) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBeLessThanOrEqual(width);
+    }
   }
 });
 
@@ -71,6 +106,14 @@ test("serves static pages, search metadata, and the social image", async ({ requ
   expect(html).toContain('property="og:title"');
   expect(html).toContain('name="twitter:card"');
   expect(html).toContain("Plan your visit");
+
+  const vietnamese = await request.get("/vi/");
+  expect(vietnamese.ok()).toBeTruthy();
+  const vietnameseHtml = await vietnamese.text();
+  expect(vietnameseHtml).toContain('<html lang="vi"');
+  expect(vietnameseHtml).toContain("Lên kế hoạch ghé tiệm");
+  expect(vietnameseHtml).toContain(salon.description.vi);
+  expect(vietnameseHtml).toContain('name="robots" content="noindex, nofollow"');
 
   const robots = await request.get("/robots.txt");
   expect(robots.ok()).toBeTruthy();

@@ -1,68 +1,66 @@
 import Image from "next/image";
-import { SiteHeader } from "../components/site-header";
+import { SiteHeader } from "./site-header";
+import { copy, type Language } from "../data/languages";
 import { salon } from "../data/salon";
 
-export default function HomePage() {
+export function HomePage({ language }: { language: Language }) {
   const { contact, heroImage } = salon;
 
   return (
     <>
-      <SiteHeader salonName={salon.name} />
+      <SiteHeader salonName={salon.name} language={language} />
       <main id="main-content" tabIndex={-1}>
         <section className="shell hero" aria-labelledby="hero-heading">
           <div className="hero-copy">
             <p className="eyebrow">
-              {salon.isPreview ? "Nail salon website preview" : "Manicures · Pedicures · Nail art"}
+              {salon.isPreview ? copy.preview[language] : copy.categories[language]}
             </p>
             <h1 id="hero-heading">
-              A little polish
+              {copy.headline[language]}
               <br />
-              <em>A lot of you</em>
+              <em>{copy.headlineEmphasis[language]}</em>
             </h1>
-            <p className="lede">
-              A nail studio for the colors you always come back to and the designs you’ve been
-              meaning to try.
-            </p>
+            <p className="lede">{copy.introduction[language]}</p>
             <div className="hero-actions flex flex-wrap items-center gap-x-6 gap-y-2">
               <a href="#services" className="button">
-                Explore services <span aria-hidden="true">↘</span>
+                {copy.exploreServices[language]} <span aria-hidden="true">↘</span>
               </a>
               <a href="#gallery" className="text-link">
-                View gallery <span aria-hidden="true">→</span>
+                {copy.viewGallery[language]} <span aria-hidden="true">→</span>
               </a>
             </div>
           </div>
           <figure className="hero-visual">
             <Image
               src={heroImage.src}
-              alt={heroImage.alt}
+              alt={heroImage.alt[language]}
               width={heroImage.width}
               height={heroImage.height}
               preload
             />
-            {salon.isPreview && <figcaption>Illustrative image</figcaption>}
+            {salon.isPreview && <figcaption>{copy.illustrativeImage[language]}</figcaption>}
           </figure>
         </section>
 
         <section id="services" className="section services" aria-labelledby="services-heading">
           <div className="shell services-layout">
             <div className="section-intro">
-              <p className="eyebrow">The menu</p>
-              <h2 id="services-heading">Services & pricing</h2>
+              <p className="eyebrow">{copy.menuLabel[language]}</p>
+              <h2 id="services-heading">{copy.servicesHeading[language]}</h2>
               <p className="section-description">
                 {salon.isPreview
-                  ? "Sample service menu. Offerings and prices are pending confirmation."
-                  : "Find the right treatment for your hands and feet."}
+                  ? copy.servicesPreview[language]
+                  : copy.servicesDescription[language]}
               </p>
             </div>
             <ul className="service-list" role="list">
               {salon.services.map(({ name, description, price }) => (
-                <li key={name} className="service">
+                <li key={name.en} className="service">
                   <div>
-                    <h3>{name}</h3>
-                    <p>{description}</p>
+                    <h3>{name[language]}</h3>
+                    <p>{description[language]}</p>
                   </div>
-                  <span className="service-price">{price ?? "Price pending"}</span>
+                  <span className="service-price">{price ?? copy.pricePending[language]}</span>
                 </li>
               ))}
             </ul>
@@ -72,22 +70,20 @@ export default function HomePage() {
         <section id="gallery" className="shell section gallery" aria-labelledby="gallery-heading">
           <div className="gallery-intro">
             <div>
-              <p className="eyebrow">The gallery</p>
-              <h2 id="gallery-heading">Nail inspiration</h2>
+              <p className="eyebrow">{copy.galleryLabel[language]}</p>
+              <h2 id="gallery-heading">{copy.galleryHeading[language]}</h2>
             </div>
             {salon.isPreview && (
-              <p className="section-description">
-                Generated sample images for design inspiration. Actual salon photos are pending.
-              </p>
+              <p className="section-description">{copy.galleryPreview[language]}</p>
             )}
           </div>
           <div className="gallery-grid">
             {salon.gallery.map(({ title, style, src, alt, width, height }) => (
-              <figure key={title}>
-                <Image src={src} alt={alt} width={width} height={height} />
+              <figure key={src}>
+                <Image src={src} alt={alt[language]} width={width} height={height} />
                 <figcaption>
-                  <h3>{title}</h3>
-                  <p>{style}</p>
+                  <h3>{title[language]}</h3>
+                  <p>{style[language]}</p>
                 </figcaption>
               </figure>
             ))}
@@ -96,53 +92,57 @@ export default function HomePage() {
 
         <section id="visit" className="section visit" aria-labelledby="visit-heading">
           <div className="shell">
-            <p className="eyebrow">Contact & location</p>
-            <h2 id="visit-heading">Plan your visit</h2>
+            <p className="eyebrow">{copy.contactLabel[language]}</p>
+            <h2 id="visit-heading">{copy.visitHeading[language]}</h2>
             {salon.isPreview && (
-              <p className="section-description">Studio information is pending confirmation.</p>
+              <p className="section-description">{copy.visitPreview[language]}</p>
             )}
             <div className="visit-grid">
               <div className="visit-detail">
-                <h3>Location</h3>
-                {contact.address ? <address>{contact.address}</address> : <p>Address pending.</p>}
+                <h3>{copy.location[language]}</h3>
+                {contact.address ? (
+                  <address>{contact.address[language]}</address>
+                ) : (
+                  <p>{copy.addressPending[language]}</p>
+                )}
                 {contact.mapUrl ? (
                   <a className="text-link" href={contact.mapUrl}>
-                    Get directions <span aria-hidden="true">↗</span>
+                    {copy.directions[language]} <span aria-hidden="true">↗</span>
                   </a>
                 ) : (
-                  <p>Map link pending.</p>
+                  <p>{copy.mapPending[language]}</p>
                 )}
               </div>
               <div className="visit-detail">
-                <h3>Opening hours</h3>
+                <h3>{copy.openingHours[language]}</h3>
                 {contact.hours.length ? (
                   <dl>
                     {contact.hours.map(({ days, time }) => (
-                      <div key={days}>
-                        <dt>{days}</dt>
-                        <dd>{time}</dd>
+                      <div key={days.en}>
+                        <dt>{days[language]}</dt>
+                        <dd>{time[language]}</dd>
                       </div>
                     ))}
                   </dl>
                 ) : (
-                  <p>Opening hours pending.</p>
+                  <p>{copy.hoursPending[language]}</p>
                 )}
               </div>
               <div className="visit-detail">
-                <h3>Get in touch</h3>
+                <h3>{copy.getInTouch[language]}</h3>
                 {contact.phone ? (
                   <a className="text-link" href={`tel:${contact.phone.number}`}>
                     {contact.phone.display}
                   </a>
                 ) : (
-                  <p>Phone number pending.</p>
+                  <p>{copy.phonePending[language]}</p>
                 )}
                 {contact.email ? (
                   <a className="text-link" href={`mailto:${contact.email}`}>
                     {contact.email}
                   </a>
                 ) : (
-                  <p>Email address pending.</p>
+                  <p>{copy.emailPending[language]}</p>
                 )}
               </div>
             </div>
@@ -152,11 +152,11 @@ export default function HomePage() {
       <footer className="shell site-footer">
         <div className="footer-brand">
           <span className="brand-mark" aria-hidden="true" />
-          <span>{salon.name}</span>
-          {salon.isPreview && <small>Placeholder salon name</small>}
+          <span lang="en">{salon.name}</span>
+          {salon.isPreview && <small>{copy.namePlaceholder[language]}</small>}
         </div>
         <a className="text-link" href="#top">
-          Back to top <span aria-hidden="true">↑</span>
+          {copy.backToTop[language]} <span aria-hidden="true">↑</span>
         </a>
       </footer>
     </>

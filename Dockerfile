@@ -14,4 +14,8 @@ RUN pnpm build
 
 FROM nginx:alpine
 COPY --from=build /app/frontend/out/ /usr/share/nginx/html/
-EXPOSE 80
+RUN sed -i -e 's/listen[[:space:]]*80;/listen 8080;/' \
+    -e 's/listen[[:space:]]*\[::\]:80;/listen [::]:8080;/' /etc/nginx/conf.d/default.conf \
+    && grep -Eq '^[[:space:]]*listen[[:space:]]+8080;' /etc/nginx/conf.d/default.conf \
+    && nginx -t
+EXPOSE 8080

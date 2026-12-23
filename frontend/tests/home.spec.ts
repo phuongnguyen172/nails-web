@@ -59,7 +59,7 @@ test("switches to Vietnamese, translates the page, and returns to English", asyn
     "aria-current",
     "page",
   );
-  await expect(page.getByRole("heading", { name: /Đôi chút sắc\s+màu/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Đôi\s+chút\s+sắc\s+màu/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Dịch vụ & bảng giá" })).toBeVisible();
   await expect(page.getByText("Giá chờ cập nhật")).toHaveCount(salon.services.length);
   await expect(page.getByRole("heading", { name: "Cảm hứng nail" })).toBeVisible();
@@ -95,19 +95,19 @@ test("fits narrow phones, tablets, and desktop without a horizontal scroll bar",
         .toBeLessThanOrEqual(width);
 
       if (path === "/vi/") {
-        const phraseLines = await page.locator("#hero-heading").evaluate((heading) => {
+        const headlineLayout = await page.locator("#hero-heading").evaluate((heading) => {
           const text = heading.firstChild;
-          const phrase = "sắc\u00a0màu";
-          const start = text?.textContent?.indexOf(phrase) ?? -1;
-          if (!text || start < 0) {
-            throw new Error("Vietnamese headline is missing sắc màu");
+          if (!text || text.textContent?.replace(/\s+/g, " ") !== "Đôi chút sắc màu") {
+            throw new Error("Vietnamese headline is missing its first line");
           }
           const range = document.createRange();
-          range.setStart(text, start);
-          range.setEnd(text, start + phrase.length);
-          return range.getClientRects().length;
+          range.selectNodeContents(text);
+          return {
+            lineCount: range.getClientRects().length,
+            fits: range.getBoundingClientRect().width <= heading.clientWidth,
+          };
         });
-        expect(phraseLines).toBe(1);
+        expect(headlineLayout).toEqual({ lineCount: 1, fits: true });
       }
     }
   }

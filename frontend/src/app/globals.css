@@ -262,6 +262,14 @@ html:lang(vi) h2 {
   line-height: 1.16;
 }
 
+html:lang(vi) .hero-copy {
+  container-type: inline-size;
+}
+
+html:lang(vi) #hero-heading {
+  font-size: min(5.25rem, 13cqi);
+}
+
 .lede {
   max-width: 28rem;
   margin-block: 1.15rem 1.45rem;

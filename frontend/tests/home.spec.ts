@@ -59,7 +59,7 @@ test("switches to Vietnamese, translates the page, and returns to English", asyn
     "aria-current",
     "page",
   );
-  await expect(page.getByRole("heading", { name: /Đôi chút sắc màu/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Đôi chút sắc\s+màu/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Dịch vụ & bảng giá" })).toBeVisible();
   await expect(page.getByText("Giá chờ cập nhật")).toHaveCount(salon.services.length);
   await expect(page.getByRole("heading", { name: "Cảm hứng nail" })).toBeVisible();
@@ -85,7 +85,7 @@ test("switches to Vietnamese, translates the page, and returns to English", asyn
 test("fits narrow phones, tablets, and desktop without a horizontal scroll bar", async ({
   page,
 }) => {
-  for (const width of [320, 768, 1440]) {
+  for (const width of [320, 768, 1211, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ["/", "/vi/"]) {
       await page.goto(path);
@@ -93,6 +93,22 @@ test("fits narrow phones, tablets, and desktop without a horizontal scroll bar",
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
         .toBeLessThanOrEqual(width);
+
+      if (path === "/vi/") {
+        const phraseLines = await page.locator("#hero-heading").evaluate((heading) => {
+          const text = heading.firstChild;
+          const phrase = "sắc\u00a0màu";
+          const start = text?.textContent?.indexOf(phrase) ?? -1;
+          if (!text || start < 0) {
+            throw new Error("Vietnamese headline is missing sắc màu");
+          }
+          const range = document.createRange();
+          range.setStart(text, start);
+          range.setEnd(text, start + phrase.length);
+          return range.getClientRects().length;
+        });
+        expect(phraseLines).toBe(1);
+      }
     }
   }
 });

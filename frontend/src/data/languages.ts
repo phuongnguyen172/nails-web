@@ -27,7 +27,7 @@ export const copy = {
   planVisit: { en: "Plan a visit", vi: "Ghé thăm tiệm" },
   preview: { en: "Nail salon website preview", vi: "Bản xem trước website tiệm nail" },
   categories: { en: "Manicures · Pedicures · Nail art", vi: "Móng tay · Móng chân · Nail art" },
-  headline: { en: "A little polish", vi: "Đôi chút sắc màu" },
+  headline: { en: "A little polish", vi: "Đôi chút sắc\u00a0màu" },
   headlineEmphasis: { en: "A lot of you", vi: "Đậm chất riêng" },
   introduction: {
     en: "A nail studio for the colors you always come back to and the designs you’ve been meaning to try.",

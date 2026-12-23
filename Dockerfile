@@ -13,6 +13,7 @@ COPY frontend/ ./frontend/
 RUN pnpm build
 
 FROM nginx:alpine
+RUN apk upgrade --no-cache busybox zlib
 COPY --from=build /app/frontend/out/ /usr/share/nginx/html/
 RUN sed -i -e 's/listen[[:space:]]*80;/listen 8080;/' \
     -e 's/listen[[:space:]]*\[::\]:80;/listen [::]:8080;/' /etc/nginx/conf.d/default.conf \

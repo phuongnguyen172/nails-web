@@ -1,6 +1,6 @@
 # The Nail Studio
 
-Stage 1 is a static salon website with a sample service menu, a nail design gallery, and a visit section. The working salon name and business copy are placeholders. The preview shows where confirmed prices, contact information, opening hours, and a directions link will go.
+The public website is a static salon website with a sample service menu, a nail design gallery, and a visit section. The working salon name and business copy are placeholders. The preview shows where confirmed prices, contact information, opening hours, and a directions link will go. Stage 2 adds the backend and authentication foundation described below.
 
 The website is available in English at `/` and Vietnamese at `/vi/`. Use the EN and VI links in the header to switch languages. Each language has its own static HTML page, document language, and localized search metadata.
 
@@ -39,6 +39,38 @@ pnpm test:e2e
 ```
 
 `pnpm build` writes static HTML, metadata, and assets to `frontend/out/`. Playwright serves that directory for desktop and mobile Chromium checks. Use `pnpm preview` to inspect it at [the local static preview](http://127.0.0.1:4173). Local tests reuse an active preview server.
+
+## Stage 2 authentication foundation
+
+The `backend/` workspace contains a Node.js 24 TypeScript REST handler for `GET /auth/session`. Its Lambda entry point is `dist/handlers/session.handler` (module `dist/handlers/session.js`, export `handler`). Each request requires `Authorization: Bearer <access-token>` and returns the verified Cognito subject, or a `401` for invalid authentication. The handler uses AWS's `aws-jwt-verify` to verify the signature, expiry, issuer, token type and app client. Cognito's `sub` claim will be the stable link to customer profiles in the next step.
+
+The frontend uses `oidc-client-ts` to perform OAuth authorization code with PKCE through Cognito managed login. Cognito provides registration, email verification, login and password recovery. The frontend account entry pages are `/auth/` and `/vi/auth/` and are excluded from search indexing. The site's pages support English and Vietnamese. [Cognito managed login languages](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-managed-login.html#managed-login-localization) currently exclude Vietnamese, so the hosted login is requested in English.
+
+### Connect an existing Cognito user pool
+
+Configure an Amazon Cognito user pool with email sign-in, self-service registration, automatic email verification and password recovery. Use a public app client without a secret, an active hosted login domain, the authorization code grant and the `openid` scope. Enable token revocation and use short access-token validity. Prefer refresh token rotation. Refer to the [Cognito app client settings](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-client-apps.html).
+
+For local development, register these exact URLs in the app client, including trailing slashes.
+
+| Setting               | Value                                                           |
+| --------------------- | --------------------------------------------------------------- |
+| Allowed callback URLs | `http://localhost:3000/auth/`, `http://localhost:3000/vi/auth/` |
+| Allowed sign-out URLs | `http://localhost:3000/`, `http://localhost:3000/vi/`           |
+
+Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env.local`. Fill in the public user pool ID, OIDC issuer (for example `https://cognito-idp.<region>.amazonaws.com/<pool-id>`), client ID, and hosted login domain (for example `https://<prefix>.auth.<region>.amazoncognito.com`). The backend's pool and client must match the frontend. For local development, keep the example API URL and allowed origin values. These identifiers are public configuration. The application requires no Cognito client secret.
+
+Run the frontend and backend in separate terminals.
+
+```sh
+pnpm dev
+pnpm dev:backend
+```
+
+Open `http://localhost:3000/` and select **Account**. After sign-in, Cognito returns the browser to the corresponding account page, which calls the local protected API. Sign-out clears browser session storage, attempts refresh-token revocation and redirects through Cognito's logout endpoint. Locally verified access tokens can remain usable until expiry, so keep access-token lifetimes short.
+
+The backend can also be compiled independently with `pnpm build:backend`. In a future API Gateway HTTP API integration, route `GET /auth/session` to the Lambda handler and configure CORS for the actual frontend origin and the `Authorization` header. For a static frontend production build, supply its `NEXT_PUBLIC_` settings at build time and register the corresponding HTTPS callback and sign-out URLs in Cognito.
+
+Without Cognito settings, the public website remains usable and the account pages show an unavailable message. Cloud resources and the customer profile database are configured in subsequent work.
 
 ## Update the salon content
 

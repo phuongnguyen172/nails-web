@@ -1,5 +1,6 @@
 packages:
   - frontend
+  - backend
 minimumReleaseAgeExclude:
   - "@next/env@16.5.2"
   - "@next/eslint-plugin-next@16.5.2"

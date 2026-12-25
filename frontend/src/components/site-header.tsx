@@ -1,4 +1,11 @@
-import { copy, languageNames, languagePaths, languages, type Language } from "../data/languages";
+import {
+  authPaths,
+  copy,
+  languageNames,
+  languagePaths,
+  languages,
+  type Language,
+} from "../data/languages";
 
 const links = [
   { href: "#services", label: copy.navServices },
@@ -23,6 +30,7 @@ export function SiteHeader({ salonName, language }: { salonName: string; languag
               {label[language]}
             </a>
           ))}
+          <a href={authPaths[language]}>{copy.navAccount[language]}</a>
         </nav>
         <div className="header-actions">
           <a className="header-cta" href="#visit">

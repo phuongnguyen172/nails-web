@@ -8,6 +8,8 @@ export const languagePaths: LocalizedText = {
   vi: "/vi/",
 };
 
+export const authPaths: LocalizedText = { en: "/auth/", vi: "/vi/auth/" };
+
 export const languageNames: LocalizedText = {
   en: "English",
   vi: "Tiếng Việt",
@@ -24,6 +26,7 @@ export const copy = {
   navServices: { en: "Services", vi: "Dịch vụ" },
   navGallery: { en: "Gallery", vi: "Bộ sưu tập" },
   navVisit: { en: "Visit", vi: "Liên hệ" },
+  navAccount: { en: "Account", vi: "Tài khoản" },
   planVisit: { en: "Plan a visit", vi: "Ghé thăm tiệm" },
   preview: { en: "Nail salon website preview", vi: "Bản xem trước website tiệm nail" },
   categories: { en: "Manicures · Pedicures · Nail art", vi: "Móng tay · Móng chân · Nail art" },

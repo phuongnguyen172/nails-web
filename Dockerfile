@@ -10,6 +10,11 @@ COPY frontend/package.json ./frontend/
 RUN pnpm install --frozen-lockfile
 
 COPY frontend/ ./frontend/
+
+ARG NEXT_PUBLIC_COGNITO_ISSUER
+ARG NEXT_PUBLIC_COGNITO_CLIENT_ID
+ARG NEXT_PUBLIC_COGNITO_DOMAIN
+ARG NEXT_PUBLIC_API_URL
 RUN pnpm build
 
 FROM nginx:alpine

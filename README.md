@@ -72,6 +72,31 @@ The backend can also be compiled independently with `pnpm build:backend`. In a f
 
 Without Cognito settings, the public website remains usable and the account pages show an unavailable message. Cloud resources and the customer profile database are configured in subsequent work.
 
+## Stage 3 booking preview
+
+Open `/booking/` or `/vi/booking/` to choose a service, technician, date, and time. Sample durations, staff eligibility, weekly work blocks, the 14-day window, the 30-minute start interval, and the sample `Asia/Ho_Chi_Minh` timezone are configured in `frontend/src/features/booking/sample-catalog.ts`. Schedule day numbers use ISO weekdays from Monday (1) through Sunday (7).
+
+The picker lists future starts that fit the whole service within one eligible technician's work block. With no technician preference, it combines and deduplicates eligible schedules. The Temporal polyfill converts salon-local work blocks to instants and computes the date window independently of the device timezone.
+
+Availability is illustrative. Live booking requires confirmed salon settings, appointment-aware availability on the backend, and transactional writes with database-enforced overlap prevention.
+
+## Stage 4 staff dashboard
+
+The first staff dashboard slice manages the service catalog at `/admin/` and `/vi/admin/`. Administrators can add and edit bilingual services, durations, prices and active status. Employees have read-only access. Sign in through **Account** to see the staff dashboard link.
+
+Use the Cognito groups `salon-admins` and `salon-employees` for staff. A verified token without either group has customer access. Administrator membership takes precedence if both are present. Access uses the group claims in the current access token, so staff should sign in again after a membership change.
+
+Set `DATABASE_URL` in `backend/.env` to a PostgreSQL database dedicated to the app. After installation generates Prisma Client, apply the checked-in migration to that database.
+
+```sh
+pnpm --filter @nails-web/backend db:migrate
+pnpm dev:backend
+```
+
+The local adapter and the Lambda handler `dist/handlers/admin-services.handler` accept `GET /admin/services`, `POST /admin/services`, and `PUT /admin/services/{id}`. Set API Gateway CORS to allow the website origin and the `Authorization` and `Content-Type` headers for these methods. Each write validates the input on the server. Edits include a record version so concurrent saves do not overwrite each other.
+
+The dashboard catalog is stored in PostgreSQL. The public service menu and booking preview still use their sample catalog. Appointment, customer, employee, gallery, schedule and reporting screens depend on subsequent management slices.
+
 ## Update the salon content
 
 - Edit [the typed salon content](frontend/src/data/salon.ts) with the confirmed business name, service descriptions, display prices, and visit information. Provide English (`en`) and Vietnamese (`vi`) versions of localized fields. Prices include their currency once supplied. Use the local opening hours confirmed by the salon.

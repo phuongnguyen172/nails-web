@@ -1,0 +1,22 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model SalonService {
+  id              String   @id @default(uuid()) @db.Uuid
+  nameEn          String   @db.VarChar(100)
+  nameVi          String   @db.VarChar(100)
+  descriptionEn   String   @db.VarChar(500)
+  descriptionVi   String   @db.VarChar(500)
+  durationMinutes Int
+  amount          Decimal? @db.Decimal(14, 4)
+  currency        String?  @db.VarChar(3)
+  active          Boolean  @default(true)
+  version         Int      @default(1)
+}

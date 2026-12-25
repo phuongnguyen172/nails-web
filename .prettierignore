@@ -1,3 +1,4 @@
 AGENTS.md
 pnpm-lock.yaml
 backend/dist/
+backend/src/generated/

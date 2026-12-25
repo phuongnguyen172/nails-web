@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { User } from "oidc-client-ts";
-import { languagePaths, type Language } from "../../data/languages";
-import { createAuthClient } from "./cognito";
+import { adminPaths, languagePaths, type Language } from "../../data/languages";
+import { createAuthClient, type SessionRole } from "./cognito";
 
 const copy = {
   en: {
@@ -19,6 +19,7 @@ const copy = {
     signIn: "Sign in or register",
     signOut: "Sign out",
     retry: "Try again",
+    dashboard: "Staff dashboard",
   },
   vi: {
     title: "Tài khoản của bạn",
@@ -33,6 +34,7 @@ const copy = {
     signIn: "Đăng nhập hoặc đăng ký",
     signOut: "Đăng xuất",
     retry: "Thử lại",
+    dashboard: "Quản lý tiệm",
   },
 } as const;
 
@@ -42,6 +44,7 @@ type AuthStatus =
 export function AuthPage({ language }: { language: Language }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [busy, setBusy] = useState(false);
+  const [role, setRole] = useState<SessionRole | null>(null);
   const clientRef = useRef<ReturnType<typeof createAuthClient>>(null);
   const initialSession = useRef<Promise<User | null> | null>(null);
   const text = copy[language];
@@ -72,13 +75,16 @@ export function AuthPage({ language }: { language: Language }) {
         unsubscribe = client.manager.events.addAccessTokenExpired(() => {
           if (active) setStatus("expired");
         });
-        let verified = false;
+        let verifiedRole: SessionRole | null = null;
         try {
-          verified = await client.verifySession(user);
+          verifiedRole = await client.sessionRole(user);
         } catch {
           // A network failure leaves the account unverified.
         }
-        if (active) setStatus(user.expired ? "expired" : verified ? "verified" : "unverified");
+        if (active) {
+          setRole(verifiedRole);
+          setStatus(user.expired ? "expired" : verifiedRole ? "verified" : "unverified");
+        }
       } catch {
         if (active) setStatus("error");
       }
@@ -117,6 +123,11 @@ export function AuthPage({ language }: { language: Language }) {
           {text[status]}
         </p>
         <div className="flex flex-wrap gap-3">
+          {status === "verified" && (role === "admin" || role === "employee") && (
+            <a className="button" href={adminPaths[language]}>
+              {text.dashboard}
+            </a>
+          )}
           {(status === "signedOut" || status === "error" || status === "expired") && (
             <button
               className="button"

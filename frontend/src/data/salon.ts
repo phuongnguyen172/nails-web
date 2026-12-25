@@ -1,5 +1,7 @@
 import type { LocalizedText } from "./languages";
 
+export type ServiceId = "classic-manicure" | "gel-manicure" | "classic-pedicure" | "nail-art";
+
 type SalonImage = {
   src: string;
   alt: LocalizedText;
@@ -14,7 +16,12 @@ type SalonContent = {
   description: LocalizedText;
   heroImage: SalonImage;
   socialImage: SalonImage;
-  services: { name: LocalizedText; description: LocalizedText; price: string | null }[];
+  services: {
+    id: ServiceId;
+    name: LocalizedText;
+    description: LocalizedText;
+    price: string | null;
+  }[];
   gallery: (SalonImage & { title: LocalizedText; style: LocalizedText })[];
   contact: {
     address: LocalizedText | null;
@@ -53,6 +60,7 @@ export const salon: SalonContent = {
   },
   services: [
     {
+      id: "classic-manicure",
       name: { en: "Classic manicure", vi: "Chăm sóc móng tay cơ bản" },
       description: {
         en: "Nail shaping, cuticle care, and your choice of polish.",
@@ -61,6 +69,7 @@ export const salon: SalonContent = {
       price: null,
     },
     {
+      id: "gel-manicure",
       name: { en: "Gel manicure", vi: "Sơn gel móng tay" },
       description: {
         en: "Nail preparation and a glossy gel color.",
@@ -69,6 +78,7 @@ export const salon: SalonContent = {
       price: null,
     },
     {
+      id: "classic-pedicure",
       name: { en: "Classic pedicure", vi: "Chăm sóc móng chân cơ bản" },
       description: {
         en: "A foot soak, nail and cuticle care, and polish.",
@@ -77,6 +87,7 @@ export const salon: SalonContent = {
       price: null,
     },
     {
+      id: "nail-art",
       name: { en: "Nail art", vi: "Trang trí móng nghệ thuật" },
       description: {
         en: "From a fine French tip to a custom accent.",

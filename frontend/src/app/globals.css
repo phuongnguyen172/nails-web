@@ -334,6 +334,17 @@ h2 {
   line-height: 1.06;
 }
 
+.booking-title,
+.admin-title {
+  font-size: clamp(2.45rem, 6vw, 4.5rem);
+}
+
+.booking-summary-heading,
+.admin-section-heading {
+  font-size: clamp(1.5rem, 4vw, 1.875rem);
+  letter-spacing: -0.04em;
+}
+
 .section-description {
   max-width: 27rem;
   margin-block-start: 0.9rem;

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { SiteHeader } from "./site-header";
-import { copy, type Language } from "../data/languages";
+import { bookingPaths, copy, type Language } from "../data/languages";
 import { salon } from "../data/salon";
 
 export function HomePage({ language }: { language: Language }) {
@@ -52,10 +52,16 @@ export function HomePage({ language }: { language: Language }) {
                   ? copy.servicesPreview[language]
                   : copy.servicesDescription[language]}
               </p>
+              <a
+                className="text-link mt-3 underline underline-offset-4"
+                href={bookingPaths[language]}
+              >
+                {copy.bookingPreview[language]}
+              </a>
             </div>
             <ul className="service-list" role="list">
-              {salon.services.map(({ name, description, price }) => (
-                <li key={name.en} className="service">
+              {salon.services.map(({ id, name, description, price }) => (
+                <li key={id} className="service">
                   <div>
                     <h3>{name[language]}</h3>
                     <p>{description[language]}</p>

@@ -95,7 +95,7 @@ describe("Cognito browser integration", () => {
       expect(user?.profile.sub).toBe("customer-123");
       expect(replaceState).toHaveBeenCalledWith(null, "", callback);
       if (!user) throw new Error("Expected a returned user");
-      expect(await client.verifySession(user)).toBe(true);
+      expect(await client.sessionRole(user)).toBe("customer");
       await client.signOut();
       expect(location.assign).toHaveBeenCalledWith(
         `${domain}/logout?client_id=${clientId}&logout_uri=http%3A%2F%2Flocalhost%3A3000%2Fvi%2F`,

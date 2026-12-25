@@ -1,6 +1,9 @@
 packages:
   - frontend
   - backend
+allowBuilds:
+  "@prisma/engines": true
+  prisma: true
 minimumReleaseAgeExclude:
   - "@next/env@16.5.2"
   - "@next/eslint-plugin-next@16.5.2"

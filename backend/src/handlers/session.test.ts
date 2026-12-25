@@ -55,8 +55,21 @@ describe("GET /auth/session", () => {
   it("returns the subject from a verified access token and prevents caching", async () => {
     const result = await handler({ headers: { Authorization: `Bearer ${signedToken()}` } });
     expect(result.statusCode).toBe(200);
-    expect(result.body).toBe(JSON.stringify({ subject: "customer-123" }));
+    expect(result.body).toBe(JSON.stringify({ subject: "customer-123", role: "customer" }));
     expect(result.headers?.["cache-control"]).toBe("no-store");
+  });
+
+  it.each([
+    [["salon-employees"], "employee"],
+    [["salon-employees", "salon-admins"], "admin"],
+    [["another-group"], "customer"],
+    ["salon-admins", "customer"],
+  ])("maps verified Cognito groups %j to %s", async (groups, role) => {
+    const result = await handler({
+      headers: { authorization: `Bearer ${signedToken({ "cognito:groups": groups })}` },
+    });
+    expect(result.statusCode).toBe(200);
+    expect(result.body).toBe(JSON.stringify({ subject: "customer-123", role }));
   });
 
   it.each([undefined, "Basic test", "Bearer", "Bearer malformed"])(

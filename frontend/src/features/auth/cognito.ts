@@ -1,6 +1,8 @@
 import { UserManager, WebStorageStateStore, type User } from "oidc-client-ts";
 import { authPaths, languagePaths, type Language } from "../../data/languages";
 
+export type SessionRole = "admin" | "employee" | "customer";
+
 function secureUrl(value: string | undefined, allowLocalHttp = false) {
   if (!value) return null;
   try {
@@ -44,8 +46,25 @@ export function createAuthClient(language: Language) {
     },
   });
 
+  function request(
+    user: User,
+    path: "/auth/session" | "/admin/services" | `/admin/services/${string}`,
+    options?: RequestInit,
+  ) {
+    const headers = new Headers(options?.headers);
+    headers.set("Authorization", `Bearer ${user.access_token}`);
+    return fetch(`${apiUrl}${path}`, {
+      ...options,
+      headers,
+      cache: "no-store",
+      credentials: "omit",
+      redirect: "error",
+    });
+  }
+
   return {
     manager,
+    request,
     async loadUser(): Promise<User | null> {
       const query = new URLSearchParams(window.location.search);
       if (query.has("code") || query.has("error")) {
@@ -70,21 +89,19 @@ export function createAuthClient(language: Language) {
     signIn() {
       return manager.signinRedirect({ extraQueryParams: { lang: "en" } });
     },
-    async verifySession(user: User) {
-      const response = await fetch(`${apiUrl}/auth/session`, {
-        headers: { Authorization: `Bearer ${user.access_token}` },
-        cache: "no-store",
-        credentials: "omit",
-        redirect: "error",
-      });
-      if (!response.ok) return false;
+    async sessionRole(user: User): Promise<SessionRole | null> {
+      const response = await request(user, "/auth/session");
+      if (!response.ok) return null;
       const body: unknown = await response.json();
-      return (
-        typeof body === "object" &&
-        body !== null &&
-        "subject" in body &&
-        body.subject === user.profile.sub
-      );
+      if (
+        typeof body !== "object" ||
+        body === null ||
+        !("subject" in body) ||
+        body.subject !== user.profile.sub
+      )
+        return null;
+      const role = "role" in body ? body.role : undefined;
+      return role === "admin" || role === "employee" ? role : "customer";
     },
     async signOut() {
       try {
